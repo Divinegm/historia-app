@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HISTORIA — Explore History & Education</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            900: '#070b19',
+                            800: '#0b1329',
+                            700: '#111c3a',
+                            600: '#1a2955',
+                        },
+                        gold: {
+                            400: '#f3e5ab',
+                            500: '#d4af37',
+                            600: '#b89728',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b1329">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #070b19;
+            color: #f1f5f9;
+        }
+        h1, h2, h3, .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        .api-key-modal {
+            backdrop-filter: blur(8px);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1329;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a2955;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-navy-900 text-slate-100 antialiased selection:bg-gold-500 selection:text-navy-900">
+
+    <!-- Top Header Navigation -->
+    <header class="sticky top-0 z-50 bg-navy-800/95 backdrop-blur border-b border-navy-600 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('home')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20">
+                    <i class="fa-solid fa-landmark text-navy-900 text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-2xl font-bold font-serif tracking-wide bg-gradient-to-r from-gold-400 via-gold-500 to-white bg-clip-text text-transparent">HISTORIA</span>
+                    <span class="block text-[10px] uppercase tracking-widest text-gold-400/80 font-semibold">Educational AI Tutor</span>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center space-x-1">
+                <button onclick="switchView('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-gold-400 bg-navy-700/60" data-view="home"><i class="fa-solid fa-house mr-1.5"></i> Home</button>
+                <button onclick="switchView('tutor')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-gold-400 hover:bg-navy-700/40" data-view="tutor"><i class="fa-solid fa-robot mr-1.5"></i> AI Tutor</button>
+                <button onclick="switchView('timeline')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-gold-400 hover:bg-navy-700/40" data-view="timeline"><i class="fa-solid fa-timeline mr-1.5"></i> Timeline</button>
+                <button onclick="switchView('topics')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-gold-400 hover:bg-navy-700/40" data-view="topics"><i class="fa-solid fa-book-open mr-1.5"></i> Topics</button>
+            </nav>
+
+            <!-- Status Indicator & Theme Toggle -->
+            <div class="flex items-center space-x-3">
+                <div id="ai-status-badge" class="hidden sm:flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="status-text">● AI Ready</span>
+                </div>
+                <button id="install-btn" class="hidden w-10 h-10 rounded-xl bg-navy-700/60 border border-navy-600 flex items-center justify-center text-gold-400 hover:bg-navy-700 transition-colors" aria-label="Install Historia (PWA)">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-navy-700/60 border border-navy-600 flex items-center justify-center text-gold-400 hover:bg-navy-700 transition-colors" aria-label="Toggle Theme">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+                <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-300 hover:text-gold-400 p-2 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-navy-800 border-b border-navy-600 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchView('home'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-700"><i class="fa-solid fa-house mr-2"></i> Home</button>
+            <button onclick="switchView('tutor'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-700"><i class="fa-solid fa-robot mr-2"></i> AI Tutor</button>
+            <button onclick="switchView('timeline'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-700"><i class="fa-solid fa-timeline mr-2"></i> Timeline</button>
+            <button onclick="switchView('topics'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-700"><i class="fa-solid fa-book-open mr-2"></i> Topics</button>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VIEW: HOME -->
+        <section id="view-home" class="view-section space-y-12">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 via-navy-700 to-navy-900 border border-navy-600 p-8 sm:p-12 shadow-2xl">
+                <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-3xl space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-semibold tracking-wider uppercase">
+                        <i class="fa-solid fa-sparkles mr-1"></i> Interactive Educational Museum & AI Tutor
+                    </div>
+                    <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-white font-serif">
+                        Explore the past. <span class="bg-gradient-to-r from-gold-400 to-gold-600 bg-clip-text text-transparent">Understand the present.</span>
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        Your intelligent educational companion for history, science, mathematics, technology and more.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <button onclick="switchView('tutor')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 font-bold hover:shadow-lg hover:shadow-gold-500/20 transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>Ask Historia AI</span>
+                        </button>
+                        <button onclick="switchView('topics')" class="px-6 py-3.5 rounded-xl bg-navy-700/80 hover:bg-navy-600 text-slate-100 border border-navy-600 font-semibold transition-all flex items-center space-x-2">
+                            <span>Explore Topics</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic Cards Grid -->
+            <div class="space-y-4">
+                <h3 class="text-2xl font-bold text-white font-serif">Explore Knowledge Categories</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div onclick="askQuickPrompt('Tell me about ancient history and civilizations')" class="cursor-pointer rounded-2xl bg-navy-800 border border-navy-600 p-6 hover:border-gold-500/50 transition-all shadow-xl space-y-2">
+                        <span class="text-2xl">🏛️</span>
+                        <h4 class="text-lg font-bold text-white font-serif">Ancient History</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">Civilizations, empires, architecture, and classical antiquity.</p>
+                    </div>
+                    <div onclick="askQuickPrompt('Tell me about African history and ancient kingdoms')" class="cursor-pointer rounded-2xl bg-navy-800 border border-navy-600 p-6 hover:border-gold-500/50 transition-all shadow-xl space-y-2">
+                        <span class="text-2xl">🌍</span>
+                        <h4 class="text-lg font-bold text-white font-serif">African History</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">Mali Empire, Great Zimbabwe, Kush, and trade networks.</p>
+                    </div>
+                    <div onclick="askQuickPrompt('How did Nigeria gain independence?')" class="cursor-pointer rounded-2xl bg-navy-800 border border-navy-600 p-6 hover:border-gold-500/50 transition-all shadow-xl space-y-2">
+                        <span class="text-2xl">🇳🇬</span>
+                        <h4 class="text-lg font-bold text-white font-serif">Nigerian History</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">Precolonial kingdoms, colonial rule, and October 1, 1960.</p>
+                    </div>
+                    <div onclick="askQuickPrompt('What is photosynthesis?')" class="cursor-pointer rounded-2xl bg-navy-800 border border-navy-600 p-6 hover:border-gold-500/50 transition-all shadow-xl space-y-2">
+                        <span class="text-2xl">🔬</span>
+                        <h4 class="text-lg font-bold text-white font-serif">Science & Math</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed">Biology, physics, chemistry, and mathematics explained clearly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: AI TUTOR (CHAT INTERFACE) -->
+        <section id="view-tutor" class="view-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-navy-600 pb-4 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-white font-serif flex items-center">
+                        <i class="fa-solid fa-robot text-gold-400 mr-3"></i> Historia AI Tutor
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Ask questions across history, science, mathematics, literature, and general knowledge.</p>
+                </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="clearChat()" class="px-3 py-1.5 rounded-lg bg-navy-800 border border-navy-600 text-xs text-slate-300 hover:text-gold-400 transition-colors flex items-center space-x-1">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Clear Chat</span>
+                        </button>
+                        <button onclick="downloadStandaloneHTML()" class="px-3 py-1.5 rounded-lg bg-emerald-600/10 border border-emerald-500 text-xs text-emerald-400 hover:text-emerald-200 transition-colors flex items-center space-x-1">
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>Download HTML</span>
+                        </button>
+                        <button onclick="downloadZipPackage()" class="px-3 py-1.5 rounded-lg bg-amber-600/10 border border-amber-400 text-xs text-amber-300 hover:text-amber-200 transition-colors flex items-center space-x-1">
+                            <i class="fa-solid fa-file-archive"></i>
+                            <span>Download ZIP</span>
+                        </button>
+                    </div>
+            </div>
+
+            <!-- Chat Container -->
+            <div class="bg-navy-800 border border-navy-600 rounded-2xl shadow-2xl flex flex-col h-[650px] overflow-hidden">
+                <!-- Messages Scroll Area -->
+                <div id="chat-messages" class="flex-grow p-4 sm:p-6 overflow-y-auto space-y-6">
+                    <!-- Welcome Empty State -->
+                    <div id="chat-welcome" class="h-full flex flex-col items-center justify-center text-center p-6 space-y-6">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-navy-900 text-3xl shadow-xl shadow-gold-500/20">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div class="space-y-2 max-w-md">
+                            <h3 class="text-2xl font-bold text-white font-serif">Welcome to Historia</h3>
+                            <p class="text-slate-400 text-sm">Learn history. Explore ideas. Ask anything.</p>
+                        </div>
+                        <div class="w-full max-w-xl space-y-3 pt-2">
+                            <p class="text-xs font-semibold text-gold-400 uppercase tracking-wider">Try asking Historia:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button onclick="askQuickPrompt('How did Rome fall?')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                    <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                    <span>How did Rome fall?</span>
+                                </button>
+                                <button onclick="askQuickPrompt('Who built the pyramids?')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                    <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                    <span>Who built the pyramids?</span>
+                                </button>
+                                <button onclick="askQuickPrompt('Tell me about the Benin Kingdom')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                    <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                    <span>Tell me about the Benin Kingdom</span>
+                                </button>
+                                <button onclick="askQuickPrompt('What is photosynthesis?')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                    <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                    <span>What is photosynthesis?</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Form Area -->
+                <div class="p-4 bg-navy-800 border-t border-navy-600">
+                    <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-center space-x-3">
+                        <textarea id="chat-input" rows="1" placeholder="Ask a question (e.g., 'How did Rome fall?')..." 
+                            class="flex-grow bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 resize-none max-h-32"
+                            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); document.getElementById('chat-form').requestSubmit();}"></textarea>
+                        <button type="submit" id="chat-submit-btn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-navy-900 font-bold hover:shadow-lg hover:shadow-gold-500/20 transition-all shrink-0 flex items-center justify-center">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500 px-1 space-x-2">
+                        <span>Shift + Enter for new line</span>
+                        <div class="flex items-center space-x-2">
+                            <label class="text-[11px] text-slate-400">Mode</label>
+                            <select id="mode-select" onchange="setClientMode(this.value)" class="bg-navy-800 border border-navy-600 text-slate-300 text-xs rounded-lg px-2 py-1">
+                                <option value="offline">Offline (Local Docs)</option>
+                                <option value="direct">Direct API (paste key)</option>
+                            </select>
+                            <button id="api-key-btn" onclick="promptForApiKey()" class="px-2 py-1 rounded-lg bg-navy-700 text-xs text-slate-300 border border-navy-600">API Key</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: TIMELINE -->
+        <section id="view-timeline" class="view-section hidden space-y-8">
+            <div class="border-b border-navy-600 pb-4">
+                <h2 class="text-3xl font-bold text-white font-serif">Historical Timeline</h2>
+                <p class="text-slate-400 text-sm mt-1">Key milestones that shaped civilization.</p>
+            </div>
+            <div class="relative border-l-2 border-gold-500/30 ml-4 pl-6 space-y-8">
+                <div class="relative group">
+                    <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-gold-500 border-4 border-navy-800 shadow-md"></span>
+                    <div class="bg-navy-800 border border-navy-600 rounded-2xl p-6 shadow-xl">
+                        <span class="text-xs font-bold text-gold-400 uppercase tracking-wider">c. 2500 BCE</span>
+                        <h3 class="text-lg font-bold text-white font-serif mt-1 mb-2">Construction of the Great Pyramid of Giza</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">Built for Pharaoh Khufu as a monumental royal tomb and enduring symbol of Ancient Egyptian engineering.</p>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-gold-500 border-4 border-navy-800 shadow-md"></span>
+                    <div class="bg-navy-800 border border-navy-600 rounded-2xl p-6 shadow-xl">
+                        <span class="text-xs font-bold text-gold-400 uppercase tracking-wider">1324 CE</span>
+                        <h3 class="text-lg font-bold text-white font-serif mt-1 mb-2">Mansa Musa's Pilgrimage to Mecca</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">The Emperor of the Mali Empire journeys through Cairo, showcasing extraordinary wealth and cultural scholarship.</p>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-gold-500 border-4 border-navy-800 shadow-md"></span>
+                    <div class="bg-navy-800 border border-navy-600 rounded-2xl p-6 shadow-xl">
+                        <span class="text-xs font-bold text-gold-400 uppercase tracking-wider">October 1, 1960</span>
+                        <h3 class="text-lg font-bold text-white font-serif mt-1 mb-2">Nigerian Independence</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">Nigeria achieves sovereign independence from British colonial rule, establishing a new republic.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: TOPICS -->
+        <section id="view-topics" class="view-section hidden space-y-8">
+            <div class="border-b border-navy-600 pb-4">
+                <h2 class="text-3xl font-bold text-white font-serif">Curated Educational Topics</h2>
+                <p class="text-slate-400 text-sm mt-1">Select a topic to explore or discuss with Historia AI.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-navy-800 border border-navy-600 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs uppercase tracking-widest text-gold-400 font-semibold mb-1 block">Ancient History</span>
+                        <h3 class="text-xl font-bold text-white font-serif mb-2">The Fall of Rome</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">Examine political instability, economic pressures, and barbarian migrations.</p>
+                    </div>
+                    <button onclick="askQuickPrompt('How did Rome fall?')" class="w-full py-2.5 rounded-xl bg-navy-700/60 hover:bg-navy-700 text-gold-400 text-xs font-semibold transition-colors flex items-center justify-center space-x-1">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>Discuss with AI</span>
+                    </button>
+                </div>
+                <div class="bg-navy-800 border border-navy-600 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs uppercase tracking-widest text-gold-400 font-semibold mb-1 block">African History</span>
+                        <h3 class="text-xl font-bold text-white font-serif mb-2">The Mali Empire</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">Discover gold trade routes, Mansa Musa, and Timbuktu's scholarly legacy.</p>
+                    </div>
+                    <button onclick="askQuickPrompt('Tell me about the Mali Empire and Mansa Musa')" class="w-full py-2.5 rounded-xl bg-navy-700/60 hover:bg-navy-700 text-gold-400 text-xs font-semibold transition-colors flex items-center justify-center space-x-1">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>Discuss with AI</span>
+                    </button>
+                </div>
+                <div class="bg-navy-800 border border-navy-600 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs uppercase tracking-widest text-emerald-400 font-semibold mb-1 block">Nigerian Heritage</span>
+                        <h3 class="text-xl font-bold text-white font-serif mb-2">Nigerian Independence</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">Explore nationalist movements, leaders, and October 1, 1960.</p>
+                    </div>
+                    <button onclick="askQuickPrompt('How did Nigeria gain independence?')" class="w-full py-2.5 rounded-xl bg-navy-700/60 hover:bg-navy-700 text-gold-400 text-xs font-semibold transition-colors flex items-center justify-center space-x-1">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>Discuss with AI</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- API Key Modal -->
+    <div id="api-key-modal" class="api-key-modal hidden fixed inset-0 z-[100] flex items-center justify-center bg-navy-950/80 px-4">
+        <div class="w-full max-w-md rounded-2xl border border-navy-600 bg-navy-800 p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-white font-serif">Add Gemini API Key</h3>
+                <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-gold-400">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-400 mb-4">Historia sends each question directly to Gemini from this browser. Your key stays in the current browser session.</p>
+            <form id="api-key-form" onsubmit="submitApiKey(event)">
+                <label for="api-key-input" class="block text-xs uppercase tracking-wider text-gold-400 mb-2">Gemini API key</label>
+                <input id="api-key-input" type="password" class="w-full rounded-xl border border-navy-600 bg-navy-900 px-3 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500" placeholder="Paste your Gemini API key" />
+                <div class="mt-4 flex justify-end gap-2">
+                    <button type="button" onclick="closeApiKeyModal()" class="rounded-lg border border-navy-600 px-3 py-2 text-sm text-slate-300">Cancel</button>
+                    <button type="submit" class="rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 px-3 py-2 text-sm font-bold text-navy-900">Save Key</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-navy-600 bg-navy-800 py-8 text-center text-sm text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+            <p class="font-serif text-gold-400 text-base">HISTORIA — Explore History. Understand the Past. Shape the Future.</p>
+            <p>&copy; 2026 Historia Educational Platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        let chatConversationHistory = JSON.parse(sessionStorage.getItem('historia_chat_history') || '[]');
+
+        // --- DIRECT GEMINI FLOW ONLY ---
+        // Historia is a static front-end app. There is no local node server or backend endpoint.
+        // The live AI answer comes directly from the Gemini API using the user's API key.
+
+        // --- VIEW SWITCHING ---
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-gold-400', 'bg-navy-700/60');
+                btn.classList.add('text-slate-300');
+            });
+
+            const activeView = document.getElementById(`view-${viewId}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            const activeBtn = document.querySelector(`[data-view="${viewId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300');
+                activeBtn.classList.add('text-gold-400', 'bg-navy-700/60');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function updateAIStatus(state, text) {
+            const dot = document.getElementById('status-dot');
+            const label = document.getElementById('status-text');
+            if(!dot || !label) return;
+
+            dot.className = "w-2 h-2 rounded-full";
+            if(state === 'ready') {
+                dot.classList.add('bg-emerald-400', 'animate-pulse');
+                label.innerText = '● AI Ready';
+            } else if(state === 'thinking') {
+                dot.classList.add('bg-amber-400', 'animate-ping');
+                label.innerText = '● Historia AI Thinking';
+            } else if(state === 'error') {
+                dot.classList.add('bg-rose-500');
+                label.innerText = text || '● AI Connection Error';
+            }
+        }
+
+        // --- THEME TOGGLE ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = "fa-solid fa-sun";
+                localStorage.setItem('historia_theme', 'light');
+            } else {
+                html.classList.add('dark');
+                icon.className = "fa-solid fa-moon";
+                localStorage.setItem('historia_theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        if (localStorage.getItem('historia_theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('theme-icon').className = "fa-solid fa-sun";
+        }
+
+        // --- CHAT & AI LOGIC ---
+
+        // --- Embedded local docs for offline mode ---
+        const LOCAL_DOCS = [
+            { id: 'mansa_musa.txt', text: `Mansa Musa was the tenth Mansa of the Mali Empire, reigning in the 14th century. He is famous for his pilgrimage to Mecca (Hajj) in 1324 which demonstrated the immense wealth of Mali and brought international attention to West Africa. His reign is associated with the expansion of trade, Islamic scholarship, and the prosperity of cities like Timbuktu.` },
+            { id: 'mali_empire.txt', text: `The Mali Empire was a powerful West African state from the 13th to the 16th century. It controlled key trade routes across the Sahara and was rich in gold. Mali's political and cultural centers included Niani and Timbuktu, which became renowned centers of Islamic learning and commerce.` },
+            { id: 'trans_saharan.txt', text: `The Trans-Saharan trade network connected West Africa with North Africa and the Mediterranean across the Sahara Desert. It facilitated the exchange of gold, salt, slaves, and other goods, and it helped the growth of empires such as Ghana, Mali, and Songhai.` },
+            { id: 'rome_fall.txt', text: `The Roman Empire declined because of political instability, economic problems, military pressure, and pressures from invading groups. Internal conflict weakened central authority, while the empire's size made defense and administration more difficult. The fall of the Western Roman Empire in 476 CE marked the end of Roman imperial rule in the West.` },
+            { id: 'pyramids.txt', text: `The pyramids were monumental tombs built by ancient Egyptians, especially during the Old and Middle Kingdoms. They were constructed to honor pharaohs and to reflect belief in the afterlife. The Great Pyramid of Giza is one of the most famous examples of ancient engineering.` },
+            { id: 'benin_kingdom.txt', text: `The Benin Kingdom was a powerful kingdom in what is now southern Nigeria. It was known for sophisticated administration, craftwork, and artistic bronze casting. Benin's city of Benin City was an important center of trade and political power.` },
+            { id: 'photosynthesis.txt', text: `Photosynthesis is the process by which green plants use sunlight to convert carbon dioxide and water into glucose and oxygen. It occurs mainly in leaves, where chlorophyll absorbs light energy. This process is essential for plant growth and also produces the oxygen that many living organisms breathe.` },
+            { id: 'nigeria_independence.txt', text: `Nigeria gained independence from British colonial rule on October 1, 1960. The move followed long nationalist campaigns, constitutional reforms, and political negotiations. Independence day marked the start of Nigeria as a sovereign nation and a new chapter in its history.` },
+            { id: 'science_basics.txt', text: `Science is a method of understanding the natural world through observation, experimentation, and evidence. Mathematics provides precise tools for measuring, modeling, and solving problems in science and everyday life. History helps us understand how societies changed through time.` }
+        ];
+
+        function tokenize(text) {
+            return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+        }
+        // --- Local TF-IDF index for better semantic matching ---
+        let LOCAL_INDEX = null;
+
+        function buildLocalIndex() {
+            const docs = LOCAL_DOCS.map(d => ({ id: d.id, text: d.text }));
+            const vocab = new Map();
+            const docTokens = docs.map(d => tokenize(d.text));
+
+            docTokens.forEach((tokens, docIdx) => {
+                const seen = new Set();
+                tokens.forEach(t => {
+                    if (!vocab.has(t)) vocab.set(t, { df: 0, idx: vocab.size });
+                    if (!seen.has(t)) { vocab.get(t).df += 1; seen.add(t); }
+                });
+            });
+
+            const N = docs.length;
+            const idf = new Float64Array(vocab.size);
+            Array.from(vocab.entries()).forEach(([term, meta]) => {
+                idf[meta.idx] = Math.log(1 + N / (1 + meta.df));
+            });
+
+            const vectors = docs.map((d, i) => {
+                const vec = new Float64Array(vocab.size);
+                const tokens = docTokens[i];
+                tokens.forEach(t => { if (vocab.has(t)) vec[vocab.get(t).idx] += 1; });
+                // tf-idf
+                for (let j = 0; j < vec.length; j++) vec[j] = vec[j] * idf[j];
+                // normalize
+                const norm = Math.hypot(...vec) || 1;
+                for (let j = 0; j < vec.length; j++) vec[j] /= norm;
+                return vec;
+            });
+
+            LOCAL_INDEX = { vocab, idf, vectors, docs };
+        }
+
+        function queryLocalDocs(question, topK = 3) {
+            if (!LOCAL_INDEX) buildLocalIndex();
+            const qtokens = tokenize(question);
+            const { vocab, idf, vectors, docs } = LOCAL_INDEX;
+            const qvec = new Float64Array(vocab.size);
+            qtokens.forEach(t => { if (vocab.has(t)) qvec[vocab.get(t).idx] += 1; });
+            for (let j = 0; j < qvec.length; j++) qvec[j] = qvec[j] * idf[j];
+            const qnorm = Math.hypot(...qvec) || 1;
+            for (let j = 0; j < qvec.length; j++) qvec[j] /= qnorm;
+
+            const scores = vectors.map((vec, i) => {
+                let dot = 0;
+                for (let j = 0; j < vec.length; j++) dot += (vec[j] * qvec[j]);
+                return { id: docs[i].id, score: dot, snippet: docs[i].text.slice(0, 600) };
+            }).sort((a,b) => b.score - a.score);
+
+            return scores.slice(0, topK);
+        }
+
+        function detectQuestionType(question) {
+            const q = (question || '').toLowerCase();
+            if (/(^|\s)who\b|whose\b|who\s+(was|is|were|are)/.test(q)) return 'who';
+            if (/(^|\s)what\b|what\s+(is|are|was|were|kind|type|happened)|define|definition/.test(q)) return 'what';
+            if (/(^|\s)when\b|when\s+(was|did|is|were)|what\s+(year|date)|which\s+year/.test(q)) return 'when';
+            if (/(^|\s)where\b|where\s+(is|was|were|are)|what\s+(place|location|country|city)|in\s+which/.test(q)) return 'where';
+            if (/(^|\s)why\b|why\s+(did|was|is|were)|what\s+(caused|causes|led|led to)|cause/.test(q)) return 'why';
+            if (/(^|\s)how\b|how\s+(did|was|does|is|many|long|old|often)|what\s+(happened|process)/.test(q)) return 'how';
+            if (/(which\b|what\s+type\b|what\s+kind\b)/.test(q)) return 'which';
+            if (/(tell\s+me\s+about|describe|explain|summarize|overview)/.test(q)) return 'overview';
+            return 'general';
+        }
+
+        function summarizeRelevantDocs(question, topMatches, maxLength = 260) {
+            const facts = topMatches
+                .filter(item => item.score > 0)
+                .map(item => item.snippet)
+                .map(snippet => snippet.replace(/\s+/g, ' ').trim())
+                .filter(Boolean); 
+
+            if (!facts.length) return '';
+
+            const combined = facts.slice(0, 2).join(' ');
+            const sentence = combined.split(/[.!?]+/).find(part => part && part.length > 20) || combined;
+            return sentence.trim().slice(0, maxLength) + (sentence.trim().length > maxLength ? '...' : '');
+        }
+
+        function generateOfflineAnswer(question) {
+            const q = (question || '').toLowerCase().trim();
+            const questionType = detectQuestionType(q);
+
+            const directFacts = [
+                { test: /(^|\s)who\s+(was|is)\s+julius caesar\b|\bjulius caesar\b/, text: `Julius Caesar was a Roman general, statesman, and dictator. He played a major role in transforming the Roman Republic into the Roman Empire and is remembered as one of the most influential figures in Roman history.` },
+                { test: /who built the pyramids|who built pyramids|great pyramid/, text: `The pyramids were built by skilled ancient Egyptian workers, engineers, and laborers under the direction of pharaohs. They were designed as monumental tombs and symbols of religious belief and royal power.` },
+                { test: /who\s+(was|is)\s+mansa musa|mansa musa/, text: `Mansa Musa was the emperor of the Mali Empire, famous for his wealth, leadership, and pilgrimage to Mecca in 1324. His reign helped bring global attention to Mali and to West African trade and scholarship.` },
+                { test: /what is photosynthesis|photosynthesis is|photosynthesis/, text: `Photosynthesis is the process by which green plants use sunlight to turn carbon dioxide and water into glucose and oxygen. It happens mainly in leaves, where chlorophyll captures sunlight.` },
+                { test: /how did rome fall|why did rome fall|fall of rome|roman empire.*fall/, text: `Rome fell gradually because of political instability, weak leadership, economic decline, military pressure, and pressure from invading groups. The Western Roman Empire collapsed in the 5th century CE after many years of decline.` },
+                { test: /how did nigeria gain independence|when did nigeria gain independence|nigeria independence|october 1, 1960|october 1 1960/, text: `Nigeria gained independence from British colonial rule on October 1, 1960. This followed years of political campaigns, constitutional reforms, and nationalist movements.` },
+                { test: /what is the benin kingdom|benin kingdom|benin empire/, text: `The Benin Kingdom was a powerful kingdom in what is now southern Nigeria. It was known for strong leadership, advanced artistry, and trade, especially in bronze work and urban administration.` },
+                { test: /what is the mali empire|mali empire|timbuktu/, text: `The Mali Empire was a major West African empire known for gold trade, political power, and learning. It controlled key routes across the Sahara and became famous for cities like Timbuktu.` },
+                { test: /what is ai|artificial intelligence/, text: `Artificial intelligence is a branch of computer science that helps machines perform tasks such as understanding language, recognizing patterns, and making decisions using data and learned rules.` },
+                { test: /what is the earth|earth is|what planet is earth/, text: `Earth is the third planet from the Sun and the only known planet that supports life. It has liquid water, a protective atmosphere, and a climate that supports living ecosystems.` },
+                { test: /why was.*important|why is.*important/, text: `Something is important because it has a major effect on people, ideas, or events. In history, important figures matter because they changed politics, culture, technology, or the way societies developed.` },
+                { test: /what is a democracy|democracy/, text: `A democracy is a system of government in which citizens choose their leaders and have a voice in how the country is governed. It depends on voting, rule of law, and participation.` }
+            ];
+
+            const directMatch = directFacts.find(rule => rule.test.test(q));
+            if (directMatch) return directMatch.text;
+
+            const topMatches = queryLocalDocs(question, 4);
+            const directSummary = summarizeRelevantDocs(question, topMatches);
+
+            if (directSummary) {
+                if (questionType === 'who') return `This is a person-focused question. The key fact is that ${directSummary}`;
+                if (questionType === 'when') return `This answer is tied to a date or period. The most relevant fact is: ${directSummary}`;
+                if (questionType === 'where') return `This is a place-based question. The relevant fact is: ${directSummary}`;
+                if (questionType === 'why') return `The main reason is explained by the causes and context. The key idea is: ${directSummary}`;
+                if (questionType === 'how') return `The process or method is the key point here. A clear explanation is: ${directSummary}`;
+                if (questionType === 'which') return `This asks for a type or category. The most useful answer is: ${directSummary}`;
+                if (questionType === 'overview') return `Here is a clear overview: ${directSummary}`;
+                return `Here is a direct answer based on the learning materials: ${directSummary}`;
+            }
+
+            if (questionType === 'who') {
+                return `This is a person-focused question. A complete answer should identify the individual, their role, and why they mattered in history or society.`;
+            }
+            if (questionType === 'when') {
+                return `This is a date or time question. A strong answer should give the year or period, the event, and its historical importance.`;
+            }
+            if (questionType === 'where') {
+                return `This is a location question. A strong answer should name the place, describe its significance, and explain why it mattered.`;
+            }
+            if (questionType === 'why') {
+                return `This asks for the cause or reason. A complete answer should explain the main cause, the contributing factors, and the outcome.`;
+            }
+            if (questionType === 'how') {
+                return `This asks for the process or method. A strong explanation should describe the steps, key factors, and result.`;
+            }
+            if (questionType === 'which') {
+                return `This asks for a type or comparison. A complete answer should name the category, explain the difference, and give examples.`;
+            }
+
+            return `The direct answer is that this topic is best understood by looking at the key facts, the main cause, and its wider significance. In many cases, a clear answer should explain the idea simply, give examples, and tie it to its historical or scientific context.`;
+        }
+
+        // Client mode: 'offline' | 'direct'
+        const initialMode = 'direct';
+        let CLIENT_MODE = localStorage.getItem('historia_mode') || initialMode;
+        document.addEventListener('DOMContentLoaded', () => {
+            const sel = document.getElementById('mode-select');
+            if (sel) sel.value = CLIENT_MODE;
+            // Service workers are not supported from local file:// pages. Skip them to avoid backend/server errors.
+            if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+                navigator.serviceWorker.register('/sw.js').then(() => {
+                    console.log('Service worker registered');
+                }).catch(err => console.warn('Service worker failed:', err));
+            }
+            // Build local TF-IDF index for improved offline search
+            try { buildLocalIndex(); } catch (e) { console.warn('Local index build failed', e); }
+            // Autosize textarea
+            const ta = document.getElementById('chat-input');
+            if (ta) {
+                const resize = () => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight) + 'px'; };
+                ta.addEventListener('input', resize);
+                resize();
+            }
+            // PWA install prompt handling
+            let deferredPrompt = null;
+            const installBtn = document.getElementById('install-btn');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+            if (installBtn) {
+                installBtn.addEventListener('click', async () => {
+                    if (!deferredPrompt) return;
+                    deferredPrompt.prompt();
+                    const choice = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    installBtn.classList.add('hidden');
+                });
+            }
+        });
+
+        function setGeminiKey(key) {
+            const cleanKey = String(key || '').trim();
+            if (!cleanKey) return false;
+            sessionStorage.setItem('HISTORIA_GEMINI_KEY', cleanKey);
+            return true;
+        }
+
+        function closeApiKeyModal() {
+            const modal = document.getElementById('api-key-modal');
+            if (modal) modal.classList.add('hidden');
+            const input = document.getElementById('api-key-input');
+            if (input) input.value = '';
+        }
+
+        function submitApiKey(event) {
+            event.preventDefault();
+            const input = document.getElementById('api-key-input');
+            const value = input ? input.value : '';
+            if (setGeminiKey(value)) {
+                closeApiKeyModal();
+                alert('Gemini API key saved for this session. Historia will send each question directly to Gemini.');
+            } else {
+                alert('Please enter a valid Gemini API key before continuing.');
+            }
+        }
+
+        function ensureGeminiKey() {
+            const existingKey = sessionStorage.getItem('HISTORIA_GEMINI_KEY');
+            if (existingKey && existingKey.trim()) return existingKey.trim();
+
+            const modal = document.getElementById('api-key-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                const input = document.getElementById('api-key-input');
+                if (input) {
+                    input.value = '';
+                    setTimeout(() => input.focus(), 50);
+                }
+            }
+
+            return null;
+        }
+
+        function setClientMode(mode) {
+            const safeMode = (mode === 'direct') ? 'direct' : 'offline';
+            if (safeMode === 'direct') {
+                const key = ensureGeminiKey();
+                if (!key) {
+                    localStorage.setItem('historia_mode', 'offline');
+                    CLIENT_MODE = 'offline';
+                    const sel = document.getElementById('mode-select');
+                    if (sel) sel.value = 'offline';
+                    updateAIStatus('ready');
+                    return;
+                }
+            }
+            CLIENT_MODE = safeMode;
+            localStorage.setItem('historia_mode', safeMode);
+            updateAIStatus('ready');
+        }
+
+        function promptForApiKey() {
+            const modal = document.getElementById('api-key-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                const input = document.getElementById('api-key-input');
+                if (input) {
+                    input.value = '';
+                    setTimeout(() => input.focus(), 50);
+                }
+                return;
+            }
+
+            const key = ensureGeminiKey();
+            if (key) {
+                alert('Gemini API key saved for this session. Historia will send each question directly to Gemini.');
+            }
+        }
+        function askQuickPrompt(questionText) {
+            switchView('tutor');
+            const input = document.getElementById('chat-input');
+            input.value = questionText;
+            document.getElementById('chat-form').requestSubmit();
+        }
+
+        function persistChatHistory() {
+            sessionStorage.setItem('historia_chat_history', JSON.stringify(chatConversationHistory.slice(-20)));
+        }
+
+        function clearChat() {
+            chatConversationHistory = [];
+            persistChatHistory();
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.innerHTML = `
+                <div id="chat-welcome" class="h-full flex flex-col items-center justify-center text-center p-6 space-y-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-navy-900 text-3xl shadow-xl shadow-gold-500/20">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="space-y-2 max-w-md">
+                        <h3 class="text-2xl font-bold text-white font-serif">Welcome to Historia</h3>
+                        <p class="text-slate-400 text-sm">Learn history. Explore ideas. Ask anything.</p>
+                    </div>
+                    <div class="w-full max-w-xl space-y-3 pt-2">
+                        <p class="text-xs font-semibold text-gold-400 uppercase tracking-wider">Try asking Historia:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="askQuickPrompt('How did Rome fall?')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                <span>How did Rome fall?</span>
+                            </button>
+                            <button onclick="askQuickPrompt('Who built the pyramids?')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                <span>Who built the pyramids?</span>
+                            </button>
+                            <button onclick="askQuickPrompt('Tell me about the Benin Kingdom')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                <span>Tell me about the Benin Kingdom</span>
+                            </button>
+                            <button onclick="askQuickPrompt('What is photosynthesis?')" class="text-left p-3 rounded-xl bg-navy-700/60 border border-navy-600 hover:border-gold-500 text-slate-200 text-xs font-medium transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-question text-gold-400"></i>
+                                <span>What is photosynthesis?</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            updateAIStatus('ready');
+        }
+
+        function buildGeminiContext(question) {
+            const recent = chatConversationHistory.slice(-8);
+            const historyText = recent.length ? recent.map(item => `${item.role === 'user' ? 'Student' : 'Historia'}: ${item.content}`).join('\n') : 'No previous conversation yet.';
+
+            return {
+                question: String(question || '').trim(),
+                historyText,
+                prompt: `Answer the student's exact question below. Use the recent conversation context only when needed to keep the reply consistent. Do not add unrelated information.\n\nConversation history:\n${historyText}\n\nCurrent question: ${String(question || '').trim()}`
+            };
+        }
+
+        const GEMINI_MODEL_CANDIDATES = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
+
+        async function callGeminiQuestion(question) {
+            const apiKey = ensureGeminiKey();
+            if (!apiKey) {
+                throw new Error('Gemini API key is missing. Please add your key to enable live answers.');
+            }
+
+            const details = buildGeminiContext(question);
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts: [{ text: `Answer the exact question asked. Use direct and accurate wording.
+
+Question: ${details.question}
+
+Recent chat:
+${details.historyText}
+
+Answer in a student-friendly way and keep it concise but complete.` }]
+                }],
+                systemInstruction: {
+                    parts: [{
+                        text: 'You are Historia, a top-quality AI tutor for students. Answer the exact question asked. Start with the direct answer. Then add a brief explanation or example only if needed. Keep it concise, clear, accurate, and student-friendly. Do not drift to unrelated topics. Match the question type: who/what/when/where/why/how/which.'
+                    }]
+                },
+                generationConfig: {
+                    temperature: 0.2,
+                    topK: 30,
+                    topP: 0.8,
+                    maxOutputTokens: 500
+                }
+            };
+
+            let lastError = null;
+
+            for (const modelName of GEMINI_MODEL_CANDIDATES) {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const responseText = await response.text();
+                    if (!response.ok) {
+                        const shortBody = responseText ? responseText.slice(0, 250) : '';
+                        lastError = new Error(`Gemini request failed for ${modelName} (${response.status}). ${shortBody}`);
+
+                        if (response.status === 400 || response.status === 404) {
+                            continue;
+                        }
+
+                        if (response.status === 429 || response.status === 500 || response.status === 503) {
+                            continue;
+                        }
+
+                        throw lastError;
+                    }
+
+                    let data;
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (err) {
+                        throw new Error('Gemini returned a non-JSON response. Please try again.');
+                    }
+
+                    const answer = data?.candidates?.flatMap(candidate => candidate?.content?.parts || []).map(part => part?.text).filter(Boolean).join('\n') || data?.candidates?.[0]?.content?.text || responseText;
+                    if (!answer || !String(answer).trim()) {
+                        throw new Error('Gemini returned an empty answer.');
+                    }
+
+                    return String(answer).trim();
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+
+            if (lastError) {
+                throw lastError;
+            }
+
+            throw new Error('Gemini request failed for all available model attempts. Please try again later.');
+        }
+
+        async function handleChatSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            let mode = CLIENT_MODE === 'offline' ? 'offline' : 'direct';
+            if (mode === 'direct') {
+                const key = ensureGeminiKey();
+                if (!key) mode = 'offline';
+            }
+            const messagesContainer = document.getElementById('chat-messages');
+            const welcomeEl = document.getElementById('chat-welcome');
+
+            input.value = '';
+            if (welcomeEl) welcomeEl.remove();
+
+            // Append student message
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messagesContainer.innerHTML += `
+                <div class="flex items-start justify-end space-x-3">
+                    <div class="space-y-1 text-right max-w-xl">
+                        <div class="bg-gold-500 text-navy-900 rounded-2xl p-4 text-sm font-medium shadow-sm leading-relaxed text-left">
+                            ${escapeHtml(message)}
+                        </div>
+                        <span class="text-[10px] text-slate-500 pr-1">${timestamp}</span>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-navy-700 border border-navy-600 flex items-center justify-center text-gold-400 font-bold shrink-0 shadow-lg">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+            `;
+
+            // Append thinking state
+            const thinkingId = 'thinking-' + Date.now();
+            updateAIStatus('thinking');
+            messagesContainer.innerHTML += `
+                <div id="${thinkingId}" class="flex items-start space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-navy-900 font-bold shrink-0 shadow-lg animate-pulse">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-navy-700/80 border border-navy-600 rounded-2xl p-4 text-slate-400 text-sm italic shadow-sm">
+                        Historia is thinking...
+                    </div>
+                </div>
+            `;
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            try {
+                let aiResponseText = '';
+                // Mode handling
+                if (mode === 'offline') {
+                    aiResponseText = generateOfflineAnswer(message);
+                } else if (mode === 'direct') {
+                    aiResponseText = await callGeminiQuestion(message);
+                } else {
+                    aiResponseText = generateOfflineAnswer(message);
+                }
+                document.getElementById(thinkingId).remove();
+                updateAIStatus('ready');
+
+                const aiTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                messagesContainer.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-navy-900 font-bold shrink-0 shadow-lg">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="space-y-1 max-w-2xl">
+                            <div class="bg-navy-700/80 border border-navy-600 rounded-2xl p-5 text-slate-200 text-sm leading-relaxed shadow-sm space-y-3">
+                                ${formatMarkdown(aiResponseText)}
+                            </div>
+                            <div class="flex items-center space-x-3 pl-1 text-xs text-slate-500">
+                                <span>${aiTimestamp}</span>
+                                <button onclick="copyToClipboard(this, \`${escapeJs(aiResponseText)}\`)" class="hover:text-gold-400 transition-colors"><i class="fa-regular fa-copy mr-1"></i> Copy</button>
+                                <button onclick="regenerateLastResponse()" class="hover:text-gold-400 transition-colors"><i class="fa-solid fa-rotate-right mr-1"></i> Regenerate</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                chatConversationHistory.push({ role: 'user', content: message });
+                chatConversationHistory.push({ role: 'assistant', content: aiResponseText });
+                persistChatHistory();
+
+            } catch (error) {
+                const el = document.getElementById(thinkingId);
+                if (el) el.remove();
+
+                console.error("[Historia AI] Request failed with error:", error);
+
+                // If the direct API fails, fall back to the local educational documents
+                if (mode !== 'offline') {
+                    try {
+                        const fallbackText = generateOfflineAnswer(message);
+                        updateAIStatus('ready');
+
+                        messagesContainer.innerHTML += `
+                            <div class="flex items-start space-x-3">
+                                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-navy-900 font-bold shrink-0 shadow-lg">
+                                    <i class="fa-solid fa-robot"></i>
+                                </div>
+                                <div class="space-y-1 max-w-2xl">
+                                    <div class="bg-navy-700/80 border border-navy-600 rounded-2xl p-5 text-slate-200 text-sm leading-relaxed shadow-sm space-y-3">
+                                        ${formatMarkdown(fallbackText)}
+                                        <p class="text-xs text-slate-400">(Displayed from the local learning documents because the live API was unavailable.)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+
+                        chatConversationHistory.push({ role: 'user', content: message });
+                        chatConversationHistory.push({ role: 'assistant', content: fallbackText });
+                        persistChatHistory();
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                        return;
+                    } catch (fallbackErr) {
+                        console.error('Offline fallback also failed:', fallbackErr);
+                    }
+                }
+
+                updateAIStatus('error', '● AI Unavailable');
+
+                messagesContainer.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 text-rose-300 text-sm space-y-2">
+                            <p>Historia could not complete the request. Please check the Gemini API key or try again.</p>
+                            <div>
+                                <button onclick="retryLastMessage()" class="px-3 py-1.5 rounded-lg bg-rose-500 text-white font-bold text-xs hover:bg-rose-600 transition-colors">
+                                    <i class="fa-solid fa-rotate-right mr-1"></i> Retry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function escapeJs(text) {
+            return text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
+        }
+
+        function formatMarkdown(text) {
+            let escaped = escapeHtml(text);
+            // Bold
+            escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="text-gold-400 font-semibold">$1</strong>');
+            // Italic
+            escaped = escaped.replace(/\*(.*?)\*/g, '<em class="text-slate-200 italic">$1</em>');
+            // Paragraphs / Linebreaks
+            escaped = escaped.replace(/\n\n/g, '</p><p class="mt-2">');
+            escaped = escaped.replace(/\n/g, '<br>');
+            return `<p>${escaped}</p>`;
+        }
+
+        function copyToClipboard(btn, text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check mr-1 text-emerald-400"></i> Copied!';
+                setTimeout(() => { btn.innerHTML = originalHTML; }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function retryLastMessage() {
+            if (chatConversationHistory.length > 0) {
+                const lastUserMsg = chatConversationHistory[chatConversationHistory.length - 2]?.content;
+                if (lastUserMsg) {
+                    document.getElementById('chat-input').value = lastUserMsg;
+                    document.getElementById('chat-form').requestSubmit();
+                }
+            }
+        }
+
+        function regenerateLastResponse() {
+            if (chatConversationHistory.length >= 2) {
+                chatConversationHistory.pop();
+                const lastUserMsg = chatConversationHistory.pop().content;
+                document.getElementById('chat-input').value = lastUserMsg;
+                document.getElementById('chat-form').requestSubmit();
+            }
+        }
+
+        // --- Download helpers: single-file HTML and ZIP package ---
+        function downloadStandaloneHTML() {
+            try {
+                const docHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([docHtml], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'historia-offline.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                alert('Failed to create HTML download: ' + e.message);
+            }
+        }
+
+        async function downloadZipPackage() {
+            // Load JSZip dynamically if not present
+            if (typeof JSZip === 'undefined') {
+                await new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.0/jszip.min.js';
+                    s.onload = resolve;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                }).catch(err => { alert('Could not load zip library: ' + err); throw err; });
+            }
+
+            try {
+                const zip = new JSZip();
+
+                // Add an index.html snapshot
+                const snapshot = '<!doctype html>\n' + document.documentElement.outerHTML;
+                zip.file('index.html', snapshot);
+
+                // Add local docs as plain text files
+                if (Array.isArray(LOCAL_DOCS)) {
+                    const docsFolder = zip.folder('docs');
+                    LOCAL_DOCS.forEach(d => {
+                        const name = d.id || ('doc-' + Math.random().toString(36).slice(2,8) + '.txt');
+                        docsFolder.file(name, d.text || '');
+                    });
+                }
+
+                // Add a simple README
+                const readme = `Historia — Offline package\n\nThis package contains a single-file snapshot (index.html) and a docs/ folder with local documents used by Historia. Open index.html in a browser to run the app offline. Some CDN-hosted fonts or icons may still require connectivity.`;
+                zip.file('README.txt', readme);
+
+                const blob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'historia-offline.zip';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                alert('Failed to create ZIP package: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>
